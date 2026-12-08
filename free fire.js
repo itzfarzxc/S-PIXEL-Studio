@@ -10,6 +10,57 @@ const PRIME_TIERS = [
   { level: "Prime 8", min: 200000 }
 ];
 
+const FF_CHARACTERS = [
+  {
+    name: "Alok",
+    skillType: "Aktif",
+    skillName: "Drop the Beat",
+    desc: "Menciptakan aura berukuran 5m yang meningkatkan movement speed serta memulihkan HP dalam durasi tertentu."
+  },
+  {
+    name: "K",
+    skillType: "Aktif",
+    skillName: "Master of All",
+    desc: "Menambah maksimum EP dan memiliki dua mode: Jiu-jitsu (meningkatkan EP conversion rate rekan satu tim) dan Psychology (memulihkan EP secara berkala)."
+  },
+  {
+    name: "Chrono",
+    skillType: "Aktif",
+    skillName: "Time Turner",
+    desc: "Memunculkan medan pelindung (force field) untuk menahan damage dari luar selama beberapa detik."
+  },
+  {
+    name: "Tatsuya",
+    skillType: "Aktif",
+    skillName: "Rebel Rush",
+    desc: "Melakukan dash ke depan dengan kecepatan tinggi dengan cooldown singkat (dapat dipakai beruntun sesuai charge)."
+  },
+  {
+    name: "Kelly",
+    skillType: "Pasif",
+    skillName: "Dash",
+    desc: "Meningkatkan kecepatan berlari (movement speed) secara permanen; versi Awakening menambah damage serangan pertama setelah berlari."
+  },
+  {
+    name: "Moco",
+    skillType: "Pasif",
+    skillName: "Hacker's Eye",
+    desc: "Menandai musuh yang terkena tembakan sehingga posisinya terlihat oleh pengguna dan rekan setim selama beberapa detik."
+  },
+  {
+    name: "Hayato",
+    skillType: "Pasif",
+    skillName: "Bushido",
+    desc: "Meningkatkan penetrasi armor seiring berkurangnya HP karakter."
+  },
+  {
+    name: "Andrew",
+    skillType: "Pasif",
+    skillName: "Armor Specialist",
+    desc: "Mengurangi penurunan durability vest/armor serta menambah pengurangan damage saat memakai vest."
+  }
+];
+
 const FF_WEAPONS = [
   { name: "MP40", type: "SMG", note: "Fire rate sangat tinggi, rajanya pertempuran jarak dekat." },
   { name: "M82B", type: "Sniper", note: "Peluru bisa menembus Gloo Wall dan memberi bonus damage ke kendaraan." },
@@ -18,6 +69,8 @@ const FF_WEAPONS = [
 ];
 
 function renderFFPage(container) {
+  let skillFilter = "All";
+
   container.innerHTML = `
     <div class="card intro-card">
       <h2>Tentang Free Fire</h2>
@@ -60,6 +113,25 @@ function renderFFPage(container) {
           `).join("")}
         </tbody>
       </table>
+    </div>
+
+    <!-- KARAKTER FREE FIRE -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <h3 style="font-size:14px;">Karakter & Skill Free Fire</h3>
+        <span class="badge badge-gold">50+ Karakter</span>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+        Free Fire memiliki lebih dari 50 karakter (lebih dari 55 karakter) dengan <strong>Skill Aktif</strong> (ditekan/diaktifkan saat bertarung) dan <strong>Skill Pasif</strong> (otomatis bekerja tanpa perlu ditekan).
+      </p>
+
+      <div class="sub-tabs" id="ff-skill-filters">
+        <button class="pill active" data-skill="All">Semua</button>
+        <button class="pill" data-skill="Aktif">Skill Aktif</button>
+        <button class="pill" data-skill="Pasif">Skill Pasif</button>
+      </div>
+
+      <div id="ff-char-list"></div>
     </div>
 
     <!-- INFO SENJATA -->
@@ -108,4 +180,29 @@ function renderFFPage(container) {
       </p>
     `;
   });
+
+  const charListEl = document.getElementById("ff-char-list");
+  function renderChars() {
+    const filtered = FF_CHARACTERS.filter(c => skillFilter === "All" || c.skillType === skillFilter);
+    charListEl.innerHTML = filtered.map(c => `
+      <div class="stat-box" style="margin-bottom:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <strong style="color:var(--text); font-size:13px;">${c.name} — ${c.skillName}</strong>
+          <span class="badge ${c.skillType === "Aktif" ? "badge-gold" : ""}">${c.skillType}</span>
+        </div>
+        <p style="color:var(--muted); line-height:1.4;">${c.desc}</p>
+      </div>
+    `).join("");
+  }
+
+  document.querySelectorAll("#ff-skill-filters .pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#ff-skill-filters .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      skillFilter = btn.dataset.skill;
+      renderChars();
+    });
+  });
+
+  renderChars();
 }
