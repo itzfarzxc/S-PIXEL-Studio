@@ -6,7 +6,25 @@ const MC_MOBS = [
     damage: "Hingga 43 (Ledakan)",
     spawn: "Overworld (Tempat Gelap)",
     drop: "Gunpowder, Music Disc",
-    desc: "Mob ikonik berwarna hijau yang mendekati pemain tanpa suara lalu meledak."
+    desc: "Mob ikonik berwarna hijau yang mendekati pemain tanpa suara lalu meledak. Takut pada Kucing dan Ocelot."
+  },
+  {
+    name: "Skeleton",
+    type: "Hostile",
+    hp: "20 (10 ❤️)",
+    damage: "2 – 5 (Panah)",
+    spawn: "Overworld (Gelap), Soul Sand Valley",
+    drop: "Bone, Arrow, Bow",
+    desc: "Penembak jitu jarak jauh dengan busur. Terbakar di bawah sinar matahari kecuali memakai helm atau berteduh."
+  },
+  {
+    name: "Zombie",
+    type: "Hostile",
+    hp: "20 (10 ❤️)",
+    damage: "2.5 – 4.5",
+    spawn: "Overworld (Tempat Gelap)",
+    drop: "Rotten Flesh, Iron Ingot, Carrot, Potato",
+    desc: "Mob mayat hidup yang menyerang secara berkelompok dan bisa mengejar Villager."
   },
   {
     name: "Warden",
@@ -15,7 +33,25 @@ const MC_MOBS = [
     damage: "30 (Melee) / 10 (Sonic Boom)",
     spawn: "Deep Dark (Sculk Shrieker)",
     drop: "Sculk Catalyst",
-    desc: "Mob buta yang sangat kuat, mendeteksi pemain lewat getaran suara dan penciuman."
+    desc: "Mob buta yang sangat kuat, mendeteksi pemain lewat getaran suara dan penciuman serta memberi efek Darkness."
+  },
+  {
+    name: "Breeze",
+    type: "Hostile",
+    hp: "30 (15 ❤️)",
+    damage: "Wind Charge (Knockback + Burst)",
+    spawn: "Trial Chambers",
+    drop: "Breeze Rod",
+    desc: "Mob berbasis angin yang melompat lincah dan menembakkan Wind Charge yang dapat memicu tombol, pintu, atau trapdoor."
+  },
+  {
+    name: "Creaking",
+    type: "Hostile",
+    hp: "1 (Terhubung ke Creaking Heart)",
+    damage: "Tergantung tingkat kesulitan",
+    spawn: "Pale Garden",
+    drop: "Resin Clump (via Creaking Heart)",
+    desc: "Mob pohon yang membeku saat dilihat langsung oleh pemain, dan menyerang saat pemain memalingkan pandangan."
   },
   {
     name: "Enderman",
@@ -24,7 +60,7 @@ const MC_MOBS = [
     damage: "7 (Normal)",
     spawn: "Overworld, Nether, The End",
     drop: "Ender Pearl",
-    desc: "Bisa berteleportasi dan memindahkan blok. Akan menyerang jika matanya ditatap."
+    desc: "Bisa berteleportasi dan memindahkan blok. Akan menyerang jika matanya ditatap dan terkena damage dari air."
   },
   {
     name: "Iron Golem",
@@ -33,7 +69,16 @@ const MC_MOBS = [
     damage: "7.5 – 21.5",
     spawn: "Village / Dibuat Pemain",
     drop: "Iron Ingot, Poppy",
-    desc: "Pelindung penduduk desa dari serangan monster dan dapat dibuat sendiri oleh pemain."
+    desc: "Pelindung penduduk desa dari serangan monster dan dapat dibuat sendiri oleh pemain menggunakan 4 Iron Block + Pumpkin."
+  },
+  {
+    name: "Wolf",
+    type: "Neutral",
+    hp: "8 (4 ❤️) / 20 (Tamed)",
+    damage: "4 (Wild) / 4–12 (Tamed)",
+    spawn: "Forest, Taiga, Grove",
+    drop: "Tidak ada",
+    desc: "Dapat dijinakkan menggunakan Bone untuk menjadi teman bertarung, dan bisa dipasangi Wolf Armor."
   },
   {
     name: "Ender Dragon",
@@ -42,7 +87,16 @@ const MC_MOBS = [
     damage: "10 (Melee) / Dragon Breath",
     spawn: "The End",
     drop: "Dragon Egg, 12.000 XP",
-    desc: "Bos utama di dimensi The End yang memulihkan darahnya melalui End Crystal."
+    desc: "Bos utama di dimensi The End yang memulihkan darahnya melalui End Crystal di atas obsidian pillar."
+  },
+  {
+    name: "Wither",
+    type: "Boss",
+    hp: "300 (150 ❤️) / 600 (Bedrock)",
+    damage: "Wither Skull + Efek Wither II",
+    spawn: "Dipanggil Pemain",
+    drop: "Nether Star",
+    desc: "Bos terbang yang menghancurkan blok di sekitarnya dan memicu efek Wither yang menguras HP."
   },
   {
     name: "Allay",
@@ -51,7 +105,16 @@ const MC_MOBS = [
     damage: "0",
     spawn: "Pillager Outpost, Woodland Mansion",
     drop: "Tidak ada",
-    desc: "Makhluk terbang ramah yang suka mengumpulkan item sejenis yang diberikan kepadanya."
+    desc: "Makhluk terbang ramah yang mengumpulkan item sejenis yang diberikan kepadanya dan menjatuhkannya di dekat Note Block."
+  },
+  {
+    name: "Sniffer",
+    type: "Passive",
+    hp: "14 (7 ❤️)",
+    damage: "0",
+    spawn: "Menetas dari Sniffer Egg",
+    drop: "Torchflower Seeds, Pitcher Pod",
+    desc: "Mob purba yang mengendus tanah untuk menemukan benih tanaman dekoratif kuno."
   }
 ];
 
@@ -65,7 +128,7 @@ function renderMinecraftPage(container) {
       <p>Minecraft adalah game sandbox bertema dunia blok 3D yang dikembangkan oleh Mojang Studios (rilis 2011). Pemain bebas mengeksplorasi, menambang, merakit item, dan bertahan hidup dari berbagai makhluk.</p>
     </div>
 
-    <input type="text" id="mc-search" placeholder="Cari nama mob (cth: Warden, Creeper)..." />
+    <input type="text" id="mc-search" placeholder="Cari nama mob (cth: Warden, Breeze, Creaking)..." />
 
     <div class="sub-tabs" id="mc-filters">
       <button class="pill active" data-type="All">Semua</button>
@@ -91,9 +154,9 @@ function renderMinecraftPage(container) {
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <strong style="font-size:15px;">${mob.name}</strong>
-          <span class="badge">${mob.type}</span>
+          <span class="badge badge-gold">${mob.type}</span>
         </div>
-        <p style="font-size:13px; color:var(--muted); margin-bottom:8px;">${mob.desc}</p>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:8px; line-height:1.45;">${mob.desc}</p>
         <div class="grid-2">
           <div class="stat-box"><span>Health (HP)</span>${mob.hp}</div>
           <div class="stat-box"><span>Damage</span>${mob.damage}</div>
