@@ -62,9 +62,6 @@ textarea.field{resize:vertical;min-height:72px}
 .rbox{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
 .rbox .field{margin:0}
 .empty{text-align:center;color:var(--muted);padding:20px 8px}
-.avs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.avs button{width:44px;height:44px;font-size:22px;background:var(--bg);border:1.5px solid var(--line);border-radius:50%;cursor:pointer}
-.avs button[aria-pressed="true"]{border-color:var(--c2);background:var(--chip)}
 .gchips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
 .gc{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:600}
 .gc[aria-pressed="true"]{border-color:var(--c3);color:var(--c3);background:var(--chip)}
@@ -127,6 +124,8 @@ body.open .drawer{transform:none;visibility:visible;transition:transform .2s}
 .like-btn.liked{color:#ff5b91;border-color:#ff5b91;background:rgba(255,91,145,.09)}
 .like-btn{transition:transform .15s ease,color .15s ease}
 .like-btn:active{transform:scale(.96)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:var(--card);border:1.5px solid var(--c3);border-radius:999px;padding:8px 18px;font-weight:600;font-size:14px;text-align:center;max-width:90vw;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s;z-index:60}
+.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .2s,transform .2s}
 </style>
 </head>
 <body>
@@ -151,14 +150,12 @@ body.open .drawer{transform:none;visibility:visible;transition:transform .2s}
 <div class="scrim" data-act="close"></div>
 <aside class="drawer" id="drawer" aria-label="Menu"></aside>
 <div id="confirm-root"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
-var KEY="spixel-id-v3",open=null,pendingDelete=null,viewedProfile=null;
-var AV=["🎮","👾","🕹️","🐉","🦊","🐱","🚀","⭐"];
+var KEY="spixel-id-v3",open=null,pendingDelete=null,viewedProfile=null,D=null,toastT=null;
 var GAMES=["Mobile Legends","Minecraft","Free Fire","PUBG Mobile","Honor of Kings","Roblox"];
-var IC={"mobile legends":"","minecraft":"","free fire":"","pubg mobile":"","honor of kings":"","roblox":""};
-var S={page:"home",theme:"",profile:{id:"",name:"Pemain Baru",bio:"",gender:"",avatar:"",photo:""},games:[],posts:[],likedPosts:[]};
-function ic(n){return IC[String(n).toLowerCase()]||"🎮"}
+var S={page:"home",theme:"",profile:{id:"",name:"Pemain Baru",bio:"",gender:"",photo:""},games:[],posts:[],likedPosts:[]};
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function ago(ts){var m=Math.floor((Date.now()-ts)/60000);if(m<1)return"baru saja";if(m<60)return m+" mnt lalu";var h=Math.floor(m/60);if(h<24)return h+" jam lalu";return Math.floor(h/24)+" hari lalu"}
@@ -173,13 +170,14 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function isDark(){return S.theme?S.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
 function applyTheme(){if(S.theme)document.documentElement.setAttribute("data-theme",S.theme);else document.documentElement.removeAttribute("data-theme")}
 function pname(){return S.profile.name.trim()||"Pemain"}
-function avHtml(){return S.profile.photo?'<img alt="" src="'+S.profile.photo+'">':esc(S.profile.avatar)}
+function initial(n){var t=String(n||"").trim();return(t||"P").charAt(0).toUpperCase()}
+function avHtml(o){o=o||S.profile;return o.photo?'<img alt="" src="'+esc(o.photo)+'">':esc(initial(o.name))}
 
-function authorData(){return {id:S.profile.id,name:pname(),bio:S.profile.bio||"",gender:S.profile.gender||"",avatar:S.profile.avatar||"🎮",photo:S.profile.photo||"",games:S.games.slice()}}
+function authorData(){return {id:S.profile.id,name:pname(),bio:S.profile.bio||"",gender:S.profile.gender||"",photo:S.profile.photo||"",games:S.games.slice()}}
 function profileFor(uid,record){
  if(uid===S.profile.id)return authorData();
  if(record&&record.author)return record.author;
- return {id:uid||"",name:"Pemain",bio:"Profil ini belum memiliki informasi publik.",avatar:"🎮",photo:"",games:[]};
+ return {id:uid||"",name:"Pemain",bio:"Profil ini belum memiliki informasi publik.",photo:"",games:[]};
 }
 function findProfile(uid){
  var result=null;
@@ -189,20 +187,25 @@ function findProfile(uid){
  });
  return result;
 }
-function avatarFor(profile){return profile&&profile.photo?'<img alt="" src="'+esc(profile.photo)+'">':esc(profile&&profile.avatar||"🎮")}
+function avatarFor(profile){return avHtml(profile||{})}
 function openProfile(uid,post){viewedProfile={uid:uid,postId:post&&post.id||""};S.page="profile";render();window.scrollTo(0,0)}
 function publicProfile(){
  var found=findProfile(viewedProfile.uid);
- var p=viewedProfile.uid===S.profile.id?authorData():(found||{id:viewedProfile.uid,name:"Pemain",bio:"Profil ini belum memiliki informasi publik.",avatar:"🎮",photo:"",games:[]});
+ var p=viewedProfile.uid===S.profile.id?authorData():(found||{id:viewedProfile.uid,name:"Pemain",bio:"Profil ini belum memiliki informasi publik.",photo:"",games:[]});
  var posts=S.posts.filter(function(x){return x.uid===viewedProfile.uid;});
- var h='<div class="profile-page"><button class="btn ghost profile-back" data-act="backprofile">← Kembali</button><div class="card profile-hero"><div class="av big">'+avatarFor(p)+'</div><h2 class="profile-name">'+esc(p.name)+'</h2><div class="profile-bio">'+esc(p.bio||"Belum ada bio.")+'</div><div class="profile-stats"><div><strong>'+posts.length+'</strong>Postingan</div><div><strong>'+((p.games||[]).length)+'</strong>Game</div></div><div class="profile-games">'+(p.games||[]).map(function(g){return'<span class="chip">'+ic(g)+' '+esc(g)+'</span>'}).join("")+'</div></div>';
+ var h='<div class="profile-page"><button class="btn ghost profile-back" data-act="backprofile">← Kembali</button><div class="card profile-hero"><div class="av big">'+avatarFor(p)+'</div><h2 class="profile-name">'+esc(p.name)+'</h2><div class="profile-bio">'+esc(p.bio||"Belum ada bio.")+'</div><div class="profile-stats"><div><strong>'+posts.length+'</strong>Postingan</div><div><strong>'+((p.games||[]).length)+'</strong>Game</div></div><div class="profile-games">'+(p.games||[]).map(function(g){return'<span class="chip">'+esc(g)+'</span>'}).join("")+'</div></div>';
  h+='<h2 style="margin:18px 4px 10px">Postingan '+esc(p.name)+'</h2>';
  if(!posts.length)h+='<div class="empty">Belum ada postingan.</div>';
- posts.forEach(function(x){h+='<div class="card post"><div class="chips"><span class="chip '+(x.kind==="team"?"team":"chat")+'">'+(x.kind==="team"?"Cari tim":"Ngobrol")+'</span>'+(x.game?'<span class="chip">'+ic(x.game)+' '+esc(x.game)+'</span>':'')+'</div><p>'+esc(x.text)+'</p><span class="muted">'+ago(x.ts)+'</span></div>'});
+ posts.forEach(function(x){h+='<div class="card post"><div class="chips"><span class="chip '+(x.kind==="team"?"team":"chat")+'">'+(x.kind==="team"?"Cari tim":"Ngobrol")+'</span>'+(x.game?'<span class="chip">'+esc(x.game)+'</span>':'')+'</div><p>'+esc(x.text)+'</p><span class="muted">'+ago(x.ts)+'</span></div>'});
  return h+'</div>';
 }
 
-function gameList(){var l=GAMES.slice();S.games.forEach(function(g){if(l.indexOf(g)<0)l.push(g)});return l}
+function listWith(a){var l=GAMES.slice();a.forEach(function(g){if(l.indexOf(g)<0)l.push(g)});return l}
+function gameList(){return listWith(S.games)}
+function newDraft(){return{name:S.profile.name,bio:S.profile.bio||"",gender:S.profile.gender||"",photo:S.profile.photo||"",games:S.games.slice()}}
+function isDirty(){return !!D&&(D.name!==S.profile.name||D.bio!==(S.profile.bio||"")||D.gender!==(S.profile.gender||"")||D.photo!==(S.profile.photo||"")||JSON.stringify(D.games)!==JSON.stringify(S.games))}
+function markDirty(){var el=$("dirty");if(el)el.classList.toggle("hide",!isDirty())}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("on")},2200)}
 function gameSel(sid,oid){return'<select class="field" id="'+sid+'" data-other="'+oid+'"><option value="">Game (opsional)</option>'+gameList().map(function(g){return'<option>'+esc(g)+'</option>'}).join("")+'<option value="__o">Lainnya...</option></select>'}
 function gval(sid,oid){var s=$(sid).value;return s==="__o"?$(oid).value.trim():s}
 
@@ -216,30 +219,31 @@ S.posts.forEach(function(p){
 var rs=p.replies||[];
 var author=profileFor(p.uid,p);
 h+='<div class="card post"><div class="head"><button class="profile-trigger" data-act="viewprofile" data-uid="'+esc(p.uid)+'" data-id="'+p.id+'"><span class="av">'+avatarFor(author)+'</span><span class="who"><b>'+esc(author.name)+'</b><span class="muted">'+ago(p.ts)+'</span></span></button></div>'+
-'<div class="chips"><span class="chip '+p.kind+'">'+(p.kind==="team"?"Cari tim":"Ngobrol")+'</span>'+(p.game?'<span class="chip">'+ic(p.game)+' '+esc(p.game)+'</span>':'')+'</div>'+
+'<div class="chips"><span class="chip '+p.kind+'">'+(p.kind==="team"?"Cari tim":"Ngobrol")+'</span>'+(p.game?'<span class="chip">'+esc(p.game)+'</span>':'')+'</div>'+
 '<p>'+esc(p.text)+'</p>';
 if(rs.length)h+='<div class="replies">'+rs.map(function(r){var ra=profileFor(r.uid||p.uid,r);return'<div class="rep"><button class="rep-author" data-act="viewprofile" data-uid="'+esc(r.uid||p.uid)+'" data-id="'+p.id+'"><span class="av">'+avatarFor(ra)+'</span><b>'+esc(ra.name)+'</b></button><span class="rep-text">'+esc(r.text)+'</span><button class="btn ghost rep-del" data-act="delreply" data-id="'+p.id+'" data-rid="'+r.id+'">Hapus</button></div>'}).join("")+'</div>';
 var didLike=S.likedPosts.indexOf(p.id)>-1;
 h+='<div class="acts"><button class="btn ghost sm like-btn'+(didLike?' liked':'')+'" data-act="like" data-id="'+p.id+'" aria-pressed="'+didLike+'">'+(didLike?'❤️':'🤍')+' '+(p.likes||0)+'</button>'+
-'<button class="btn ghost sm" data-act="reply" data-id="'+p.id+'">Balas'+(rs.length?' ('+rs.length+')':'')+'</button>'+
+'<button class="btn ghost sm" data-act="reply" data-id="'+p.id+'">💬 Balas'+(rs.length?' ('+rs.length+')':'')+'</button>'+
 '<button class="btn ghost sm" data-act="delpost" data-id="'+p.id+'">Hapus</button></div>';
 if(open===p.id)h+='<div class="rbox"><input class="field" id="rt" maxlength="200" placeholder="Tulis balasan..."><button class="btn" data-act="sendreply" data-id="'+p.id+'">Kirim</button></div>';
 h+='</div>'});
 return h}
 
 function settings(){
-var p=S.profile,g=[["","Pilih gender"],["L","Laki-laki"],["P","Perempuan"],["-","Tidak ingin menyebut"]];
-return'<div class="card"><h2>Foto profil</h2><div class="av big">'+avHtml()+'</div>'+
-'<div class="two" style="margin-bottom:12px"><button class="btn ghost" data-act="pickphoto">Pilih foto</button><button class="btn ghost" data-act="delphoto">Hapus foto</button></div>'+
-'<p class="muted note">atau pilih emoji</p><div class="avs">'+AV.map(function(a){return'<button data-act="av" data-v="'+a+'" aria-pressed="'+(!p.photo&&p.avatar===a)+'">'+a+'</button>'}).join("")+'</div>'+
+if(!D)D=newDraft();
+var g=[["","Pilih gender"],["L","Laki-laki"],["P","Perempuan"],["-","Tidak ingin menyebut"]];
+return'<div class="card"><h2>Foto profil</h2><div class="av big">'+avHtml(D)+'</div>'+
+'<div class="two"><button class="btn ghost" data-act="pickphoto">Pilih foto</button><button class="btn ghost" data-act="delphoto">Hapus foto</button></div>'+
 '<input type="file" id="pfile" accept="image/*" class="hide"></div>'+
-'<div class="card"><h2>Data pemain</h2><input class="field" id="pname" maxlength="24" value="'+esc(p.name)+'" placeholder="Nama panggilan">'+
-'<select class="field" id="pgender">'+g.map(function(x){return'<option value="'+x[0]+'"'+(p.gender===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join("")+'</select>'+
-'<textarea class="field" id="pbio" maxlength="140" style="margin-bottom:0" placeholder="Bio singkat, misal: main malam, suka RPG">'+esc(p.bio)+'</textarea>'+
-'<button class="btn full profile-save" data-act="saveprofile">Simpan profil</button></div>'+
-'<div class="card"><h2>Game yang dimainkan</h2><div class="gchips">'+gameList().map(function(n){return'<button class="gc" data-act="tg" data-v="'+esc(n)+'" aria-pressed="'+(S.games.indexOf(n)>-1)+'">'+ic(n)+' '+esc(n)+'</button>'}).join("")+'</div>'+
+'<div class="card"><h2>Data pemain</h2><input class="field" id="pname" maxlength="24" value="'+esc(D.name)+'" placeholder="Nama panggilan">'+
+'<select class="field" id="pgender">'+g.map(function(x){return'<option value="'+x[0]+'"'+(D.gender===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join("")+'</select>'+
+'<textarea class="field" id="pbio" maxlength="140" style="margin-bottom:0" placeholder="Bio singkat, misal: main malam, suka RPG">'+esc(D.bio)+'</textarea></div>'+
+'<div class="card"><h2>Game yang dimainkan</h2><div class="gchips">'+listWith(D.games).map(function(n){return'<button class="gc" data-act="tg" data-v="'+esc(n)+'" aria-pressed="'+(D.games.indexOf(n)>-1)+'">'+esc(n)+'</button>'}).join("")+'</div>'+
 '<div class="rbox2"><input class="field" id="go" maxlength="40" placeholder="Game lain..."><button class="btn" data-act="addgame">Tambah</button></div></div>'+
-'<p class="muted note">Data tersimpan di perangkat ini saja. Nanti bisa dibuat dibagi ke semua orang.</p>'}
+'<p class="muted note'+(isDirty()?'':' hide')+'" id="dirty">Ada perubahan yang belum disimpan.</p>'+
+'<button class="btn full profile-save" data-act="saveprofile">Simpan profil</button>'+
+'<p class="muted note" style="margin-top:14px">Data tersimpan di perangkat ini saja. Nanti bisa dibuat dibagi ke semua orang.</p>'}
 
 function drawer(){
 var t=S.theme||"auto";
@@ -247,13 +251,14 @@ function seg(v,l){return'<button data-tm="'+v+'" aria-pressed="'+(t===v)+'">'+l+
 $("drawer").innerHTML='<div class="dhead"><div class="av">'+avHtml()+'</div><div class="who"><b>'+esc(pname())+'</b><span class="muted">'+S.games.length+' game dimainkan</span></div><button class="x" data-act="close" aria-label="Tutup menu">✕</button></div>'+
 '<button class="mi" data-go="home"'+(S.page==="home"?' aria-current="page"':'')+'>Beranda</button>'+
 '<button class="mi" data-go="settings"'+(S.page==="settings"?' aria-current="page"':'')+'>Pengaturan</button>'+
-'<a class="mi" href="https://whatsapp.com/channel/0029VbERZzAGzzKZwA5UjH3Y" target="_blank" rel="noopener noreferrer">WhatsApp Community ↗</a>'+
+'<a class="mi" href="https://whatsapp.com/channel/0029VbERZzAGzzKZwA5UjH3Y" target="_blank" rel="noopener noreferrer">WhatsApp Community</a>'+
 '<h3 class="dh">Tema</h3><div class="seg">'+seg("auto","Otomatis")+seg("light","Terang")+seg("dark","Gelap")+'</div>'}
 
 function showConfirm(title,message){
 $("confirm-root").innerHTML='<div class="confirm-layer" role="dialog" aria-modal="true" aria-labelledby="confirm-title"><div class="confirm-box"><h2 id="confirm-title">'+esc(title)+'</h2><p>'+esc(message)+'</p><div class="confirm-actions"><button class="btn ghost" data-act="canceldelete">Batal</button><button class="btn danger" data-act="confirmdelete">Ya, hapus</button></div></div></div>';
 }
 function render(){
+if(S.page!=="settings")D=null;
 $("app").innerHTML=S.page==="settings"?settings():(S.page==="profile"?publicProfile():home());
 drawer()}
 function setDrawer(on){document.body.classList.toggle("open",on);$("menu").setAttribute("aria-expanded",on);if(on){drawer();var x=document.querySelector(".x");if(x)x.focus()}}
@@ -261,7 +266,7 @@ function setDrawer(on){document.body.classList.toggle("open",on);$("menu").setAt
 function photo(f){if(!f)return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){try{
 var c=document.createElement("canvas");c.width=c.height=96;var s=Math.min(im.width,im.height);
 c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);
-S.profile.photo=c.toDataURL("image/jpeg",.8);save();render()}catch(e){}};im.src=fr.result};fr.readAsDataURL(f)}
+if(D)D.photo=c.toDataURL("image/jpeg",.8);render()}catch(e){}};im.src=fr.result};fr.readAsDataURL(f)}
 
 document.addEventListener("click",function(e){
 var b=e.target.closest("#menu,[data-go],[data-tm],[data-act]");if(!b)return;
@@ -298,24 +303,22 @@ if(pendingDelete&&pendingDelete.type==="post"){S.posts=S.posts.filter(function(p
 else if(pendingDelete&&pendingDelete.type==="reply"){S.posts.forEach(function(p){if(p.id===pendingDelete.postId)p.replies=(p.replies||[]).filter(function(r){return r.id!==pendingDelete.replyId})})}
 pendingDelete=null;$("confirm-root").innerHTML="";
 }
-else if(a==="saveprofile"){S.profile.name=($("pname").value||"").trim()||"Pemain Baru";S.profile.gender=$("pgender").value;S.profile.bio=$("pbio").value.trim();save();render();return}
-else if(a==="addgame"){var n=$("go").value.trim();if(!n){$("go").focus();return}
-if(!gameList().some(function(g){return g.toLowerCase()===n.toLowerCase()}))S.games.push(n);
-else{var m=gameList().filter(function(g){return g.toLowerCase()===n.toLowerCase()})[0];if(S.games.indexOf(m)<0)S.games.push(m)}}
-else if(a==="tg"){var v=b.dataset.v,i=S.games.indexOf(v);if(i>-1)S.games.splice(i,1);else S.games.push(v)}
-else if(a==="av"){S.profile.avatar=b.dataset.v;S.profile.photo=""}
-else if(a==="delphoto"){S.profile.photo=""}
+else if(a==="saveprofile"){if(!D)return;S.profile.name=(D.name||"").trim()||"Pemain Baru";S.profile.gender=D.gender;S.profile.bio=(D.bio||"").trim();S.profile.photo=D.photo;S.games=D.games.slice();save();D=newDraft();render();toast("Profil tersimpan");return}
+else if(a==="addgame"){if(!D)return;var n=$("go").value.trim();if(!n){$("go").focus();return}
+var m=listWith(D.games).filter(function(g){return g.toLowerCase()===n.toLowerCase()})[0]||n;if(D.games.indexOf(m)<0)D.games.push(m);render();return}
+else if(a==="tg"){if(!D)return;var v=b.dataset.v,i=D.games.indexOf(v);if(i>-1)D.games.splice(i,1);else D.games.push(v);render();return}
+else if(a==="delphoto"){if(!D)return;D.photo="";render();return}
 save();render()});
 
 document.addEventListener("change",function(e){var t=e.target;
 if(t.id==="pfile"){photo(t.files&&t.files[0]);return}
-if(t.id==="pgender"){S.profile.gender=t.value;save();return}
+if(t.id==="pgender"){if(D){D.gender=t.value;markDirty()}return}
 var o=t.dataset&&t.dataset.other;
 if(o){var el=$(o);if(t.value==="__o"){el.classList.remove("hide");el.focus()}else el.classList.add("hide")}});
 
 document.addEventListener("input",function(e){
-if(e.target.id==="pname"){S.profile.name=e.target.value;save()}
-if(e.target.id==="pbio"){S.profile.bio=e.target.value;save()}});
+if(e.target.id==="pname"&&D){D.name=e.target.value;markDirty()}
+if(e.target.id==="pbio"&&D){D.bio=e.target.value;markDirty()}});
 
 document.addEventListener("keydown",function(e){
 if(e.key==="Escape")setDrawer(false);
