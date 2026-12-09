@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>S-PIXEL ID</title>
+<style>
+:root{--bg:#f7f5ff;--card:#fff;--text:#1d1a3a;--muted:#6f6b94;--c1:#6c3dff;--c2:#d61fc0;--c3:#0097c4;--chip:#efeaff;--line:#e0dafc;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0a1a;--card:#131127;--text:#f3f0ff;--muted:#a09bc9;--c1:#8b5cff;--c2:#ff4fd8;--c3:#22e1ff;--chip:#1d1938;--line:#2a2550;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0a1a;--card:#131127;--text:#f3f0ff;--muted:#a09bc9;--c1:#8b5cff;--c2:#ff4fd8;--c3:#22e1ff;--chip:#1d1938;--line:#2a2550;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 40px}
+header{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:16px 0 12px}
+.brand{text-align:center}
+.brand .t{display:flex;align-items:center;justify-content:center;gap:10px}
+h1{font:800 22px/1 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:1px;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{margin:6px 0 0;color:var(--muted);font-size:14px}
+button,input,textarea,select{font:inherit;color:inherit}
+.btn{background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn:active{opacity:.8}
+.btn.full{width:100%}
+.btn.ghost{background:transparent;color:var(--text);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--c3)}
+.btn.sm{padding:6px 8px;font-size:14px;border-radius:8px}
+:focus-visible{outline:2px solid var(--c3);outline-offset:2px}
+.hb{width:44px;height:44px;border-radius:12px;background:transparent;border:1.5px solid var(--line);display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden;font-size:22px}
+.hb.me{border-radius:50%}
+.hb i{display:block;width:20px;height:2px;background:var(--text);border-radius:2px;position:relative}
+.hb i::before,.hb i::after{content:"";position:absolute;left:0;width:20px;height:2px;background:var(--text);border-radius:2px}
+.hb i::before{top:-6px}.hb i::after{top:6px}
+.card,.tile{border:1.5px solid transparent;border-radius:14px;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--c1),var(--c2),var(--c3)) border-box}
+.card{padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 12px;text-align:center}
+.field{display:block;width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:10px}
+.field:focus{border-color:var(--c3);outline:0}
+textarea.field{resize:vertical;min-height:72px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hide{display:none}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600}
+.chip.team{color:var(--c3);border:1px solid var(--c3);background:transparent}
+.chip.chat{color:var(--c2);border:1px solid var(--c2);background:transparent}
+.post .head{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.av{flex:none;width:40px;height:40px;display:grid;place-items:center;font-size:22px;background:var(--chip);border-radius:50%;overflow:hidden}
+.av img,.hb img{width:100%;height:100%;object-fit:cover;display:block}
+.av.big{width:88px;height:88px;font-size:44px;margin:0 auto 12px}
+.who{min-width:0;flex:1}
+.who b{display:block;overflow-wrap:anywhere}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.muted{color:var(--muted);font-size:13px}
+.post p{margin:0 0 12px;overflow-wrap:anywhere;white-space:pre-wrap}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.replies{border-left:2px solid var(--c2);margin:0 0 12px;padding-left:10px}
+.rep{margin-bottom:8px;font-size:15px;overflow-wrap:anywhere}
+.rep b{margin-right:6px}
+.rbox{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.rbox .field{margin:0}
+.empty{text-align:center;color:var(--muted);padding:20px 8px}
+.avs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.avs button{width:44px;height:44px;font-size:22px;background:var(--bg);border:1.5px solid var(--line);border-radius:50%;cursor:pointer}
+.avs button[aria-pressed="true"]{border-color:var(--c2);background:var(--chip)}
+.gchips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.gc{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:600}
+.gc[aria-pressed="true"]{border-color:var(--c3);color:var(--c3);background:var(--chip)}
+.rbox2{display:grid;grid-template-columns:1fr auto;gap:8px}
+.rbox2 .field{margin:0}
+.note{text-align:center}
+.scrim{position:fixed;inset:0;background:rgba(5,4,15,.6);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s;z-index:20}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,82vw);background:var(--bg);border-right:1.5px solid var(--c1);transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility 0s .2s;z-index:21;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+body.open .scrim{opacity:1;visibility:visible;transition:opacity .2s}
+body.open .drawer{transform:none;visibility:visible;transition:transform .2s}
+.dhead{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.x{width:36px;height:36px;border-radius:50%;background:transparent;border:1.5px solid var(--line);cursor:pointer;padding:0}
+.mi{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;border:1.5px solid transparent;border-radius:10px;padding:12px;cursor:pointer;font-weight:600;margin-bottom:6px}
+.mi[aria-current="page"]{border-color:var(--c2);background:var(--chip)}
+.dh{font-size:15px;margin:18px 0 8px;color:var(--muted);font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:8px 2px;cursor:pointer;font-weight:600;font-size:14px}
+.seg button[aria-pressed="true"]{border-color:var(--c3);color:var(--c3);background:var(--chip)}
+
+/* Intro screen + page transitions */
+#intro{position:fixed;inset:0;z-index:100;background:#050509;color:#fff;display:flex;align-items:center;justify-content:center;padding:28px;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#intro.done{opacity:0;visibility:hidden;pointer-events:none}
+.intro-inner{width:min(100%,440px);text-align:center;animation:introPop .65s cubic-bezier(.2,.8,.2,1) both}
+.intro-logo{display:block;width:min(78vw,300px);max-height:150px;object-fit:contain;margin:0 auto 24px;filter:drop-shadow(0 0 18px rgba(255,255,255,.13))}
+.intro-copy{color:#c9c6d8;font-size:14px;line-height:1.7;margin:0 auto 24px;max-width:360px}
+#intro.logo-only .intro-logo{width:92px;height:92px;object-fit:contain;margin:0 auto;animation:logoPulse 1s ease-in-out infinite alternate}
+#intro.logo-only .intro-copy,#intro.logo-only #start-web{display:none}
+#start-web{min-width:150px}
+#app{will-change:opacity,transform}
+#app.page-out{opacity:0;transform:translateY(10px) scale(.99);transition:opacity .16s ease,transform .16s ease}
+#app.page-in{animation:pageIn .34s cubic-bezier(.2,.8,.2,1) both}
+.confirm-layer{position:fixed;inset:0;z-index:80;background:rgba(4,3,15,.72);display:grid;place-items:center;padding:22px}
+.confirm-box{width:min(100%,360px);padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 18px 60px #0008}
+.confirm-box h2{font-size:17px;text-align:left;margin:0 0 8px}
+.confirm-box p{color:var(--muted);font-size:14px;margin:0 0 18px}
+.confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btn.danger{background:#d93665}
+.rep{position:relative;padding-right:58px}
+.rep-del{position:absolute;right:0;top:0;padding:3px 7px;font-size:11px}
+.profile-save{margin-top:4px}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes introPop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes logoPulse{from{transform:scale(.94);opacity:.75}to{transform:scale(1.04);opacity:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+</style>
+</head>
+<body>
+<div id="intro" aria-label="Perkenalan S-PIXEL ID">
+  <div class="intro-inner">
+    <img class="intro-logo" src="https://i.ibb.co.com/05cwBmj/file-000000002e0482118f14f584cfc9277e.png" alt="S-PIXEL ID">
+    <p class="intro-copy">S-PIXEL ID adalah ruang komunitas gamer untuk berbagi cerita, mencari teman bermain, dan membangun tim dari berbagai game.</p>
+    <button class="btn" id="start-web">Mulai</button>
+  </div>
+</div>
+<div class="wrap">
+<header>
+<button class="hb" id="menu" aria-label="Buka menu" aria-expanded="false"><i></i></button>
+<div class="brand">
+<div class="t">
+<svg width="32" height="32" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">
+<rect width="8" height="8" rx="1.5" fill="var(--c1)"/>
+<g fill="#fff"><rect x="2" y="1" width="4" height="1"/><rect x="1" y="2" width="2" height="1"/><rect x="2" y="3" width="4" height="1"/><rect x="5" y="4" width="2" height="1"/><rect x="2" y="5" width="4" height="1"/></g>
+<rect x="1" y="6" width="2" height="1" fill="var(--c3)"/><rect x="5" y="6" width="2" height="1" fill="var(--c2)"/>
+</svg>
+<h1>S-PIXEL ID</h1>
+</div>
+<p class="tag">Komunitas gamer Indonesia</p>
+</div>
+<span aria-hidden="true"></span>
+</header>
+<main id="app"></main>
+</div>
+<div class="scrim" data-act="close"></div>
+<aside class="drawer" id="drawer" aria-label="Menu"></aside>
+<div id="confirm-root"></div>
+<script>
+(function(){
+var KEY="spixel-id-v3",open=null,pendingDelete=null;
+var AV=["🎮","👾","🕹️","🐉","🦊","🐱","🚀","⭐"];
+var GAMES=["Mobile Legends","Minecraft","Free Fire","PUBG Mobile","Honor of Kings","Roblox"];
+var IC={"mobile legends":"⚔️","minecraft":"⛏️","free fire":"🔥","pubg mobile":"🎯","honor of kings":"👑","roblox":"🧱"};
+var S={page:"home",theme:"",profile:{id:"",name:"Pemain Baru",bio:"",gender:"",avatar:"🎮",photo:""},games:[],posts:[]};
+function ic(n){return IC[String(n).toLowerCase()]||"🎮"}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function ago(ts){var m=Math.floor((Date.now()-ts)/60000);if(m<1)return"baru saja";if(m<60)return m+" mnt lalu";var h=Math.floor(m/60);if(h<24)return h+" jam lalu";return Math.floor(h/24)+" hari lalu"}
+function $(id){return document.getElementById(id)}
+function load(){var r=null,old=false;
+try{r=localStorage.getItem(KEY);if(!r){r=localStorage.getItem("spixel-id-v2");old=!!r}}catch(e){}
+if(r){try{var o=JSON.parse(r);S.theme=o.theme||"";Object.assign(S.profile,o.profile||{});
+S.games=(o.games||[]).map(function(g){return g.name||g});S.posts=o.posts||[];
+S.posts.forEach(function(p){p.replies=p.replies||[];p.replies.forEach(function(r){if(!r.id)r.id=uid()})})}catch(e){}}
+if(!S.profile.id)S.profile.id=uid()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function isDark(){return S.theme?S.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
+function applyTheme(){if(S.theme)document.documentElement.setAttribute("data-theme",S.theme);else document.documentElement.removeAttribute("data-theme")}
+function pname(){return S.profile.name.trim()||"Pemain"}
+function avHtml(){return S.profile.photo?'<img alt="" src="'+S.profile.photo+'">':esc(S.profile.avatar)}
+function gameList(){var l=GAMES.slice();S.games.forEach(function(g){if(l.indexOf(g)<0)l.push(g)});return l}
+function gameSel(sid,oid){return'<select class="field" id="'+sid+'" data-other="'+oid+'"><option value="">Game (opsional)</option>'+gameList().map(function(g){return'<option>'+esc(g)+'</option>'}).join("")+'<option value="__o">Lainnya...</option></select>'}
+function gval(sid,oid){var s=$(sid).value;return s==="__o"?$(oid).value.trim():s}
+
+function home(){
+var h='<div class="card"><h2>Tulis sesuatu</h2><textarea class="field" id="ptext" maxlength="300" placeholder="Lagi main apa hari ini?"></textarea>'+
+'<div class="two"><select class="field" id="pkind"><option value="chat">Ngobrol</option><option value="team">Cari tim</option></select>'+gameSel("pgs","pgo")+'</div>'+
+'<input class="field hide" id="pgo" maxlength="40" placeholder="Nama game lain">'+
+'<button class="btn full" data-act="post">Kirim</button></div>';
+if(!S.posts.length)h+='<div class="empty">Belum ada postingan. Tulis yang pertama di atas.</div>';
+S.posts.forEach(function(p){
+var rs=p.replies||[];
+h+='<div class="card post"><div class="head"><div class="av">'+avHtml()+'</div><div class="who"><b>'+esc(pname())+'</b><span class="muted">'+ago(p.ts)+'</span></div></div>'+
+'<div class="chips"><span class="chip '+p.kind+'">'+(p.kind==="team"?"Cari tim":"Ngobrol")+'</span>'+(p.game?'<span class="chip">'+ic(p.game)+' '+esc(p.game)+'</span>':'')+'</div>'+
+'<p>'+esc(p.text)+'</p>';
+if(rs.length)h+='<div class="replies">'+rs.map(function(r){return'<div class="rep"><b>'+esc(pname())+'</b>'+esc(r.text)+'<button class="btn ghost rep-del" data-act="delreply" data-id="'+p.id+'" data-rid="'+r.id+'">Hapus</button></div>'}).join("")+'</div>';
+h+='<div class="acts"><button class="btn ghost sm" data-act="like" data-id="'+p.id+'">❤ '+(p.likes||0)+'</button>'+
+'<button class="btn ghost sm" data-act="reply" data-id="'+p.id+'">💬 Balas'+(rs.length?' ('+rs.length+')':'')+'</button>'+
+'<button class="btn ghost sm" data-act="delpost" data-id="'+p.id+'">Hapus</button></div>';
+if(open===p.id)h+='<div class="rbox"><input class="field" id="rt" maxlength="200" placeholder="Tulis balasan..."><button class="btn" data-act="sendreply" data-id="'+p.id+'">Kirim</button></div>';
+h+='</div>'});
+return h}
+
+function settings(){
+var p=S.profile,g=[["","Pilih gender"],["L","Laki-laki"],["P","Perempuan"],["-","Tidak ingin menyebut"]];
+return'<div class="card"><h2>Foto profil</h2><div class="av big">'+avHtml()+'</div>'+
+'<div class="two" style="margin-bottom:12px"><button class="btn ghost" data-act="pickphoto">Pilih foto</button><button class="btn ghost" data-act="delphoto">Hapus foto</button></div>'+
+'<p class="muted note">atau pilih emoji</p><div class="avs">'+AV.map(function(a){return'<button data-act="av" data-v="'+a+'" aria-pressed="'+(!p.photo&&p.avatar===a)+'">'+a+'</button>'}).join("")+'</div>'+
+'<input type="file" id="pfile" accept="image/*" class="hide"></div>'+
+'<div class="card"><h2>Data pemain</h2><input class="field" id="pname" maxlength="24" value="'+esc(p.name)+'" placeholder="Nama panggilan">'+
+'<select class="field" id="pgender">'+g.map(function(x){return'<option value="'+x[0]+'"'+(p.gender===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join("")+'</select>'+
+'<textarea class="field" id="pbio" maxlength="140" style="margin-bottom:0" placeholder="Bio singkat, misal: main malam, suka RPG">'+esc(p.bio)+'</textarea>'+
+'<button class="btn full profile-save" data-act="saveprofile">Simpan profil</button></div>'+
+'<div class="card"><h2>Game yang dimainkan</h2><div class="gchips">'+gameList().map(function(n){return'<button class="gc" data-act="tg" data-v="'+esc(n)+'" aria-pressed="'+(S.games.indexOf(n)>-1)+'">'+ic(n)+' '+esc(n)+'</button>'}).join("")+'</div>'+
+'<div class="rbox2"><input class="field" id="go" maxlength="40" placeholder="Game lain..."><button class="btn" data-act="addgame">Tambah</button></div></div>'+
+'<p class="muted note">Data tersimpan di perangkat ini saja. Nanti bisa dibuat dibagi ke semua orang.</p>'}
+
+function drawer(){
+var t=S.theme||"auto";
+function seg(v,l){return'<button data-tm="'+v+'" aria-pressed="'+(t===v)+'">'+l+'</button>'}
+$("drawer").innerHTML='<div class="dhead"><div class="av">'+avHtml()+'</div><div class="who"><b>'+esc(pname())+'</b><span class="muted">'+S.games.length+' game dimainkan</span></div><button class="x" data-act="close" aria-label="Tutup menu">✕</button></div>'+
+'<button class="mi" data-go="home"'+(S.page==="home"?' aria-current="page"':'')+'>🏠 Beranda</button>'+
+'<button class="mi" data-go="settings"'+(S.page==="settings"?' aria-current="page"':'')+'>⚙️ Pengaturan</button>'+
+'<h3 class="dh">Tema</h3><div class="seg">'+seg("auto","Otomatis")+seg("light","Terang")+seg("dark","Gelap")+'</div>'}
+
+function showConfirm(title,message){
+$("confirm-root").innerHTML='<div class="confirm-layer" role="dialog" aria-modal="true" aria-labelledby="confirm-title"><div class="confirm-box"><h2 id="confirm-title">'+esc(title)+'</h2><p>'+esc(message)+'</p><div class="confirm-actions"><button class="btn ghost" data-act="canceldelete">Batal</button><button class="btn danger" data-act="confirmdelete">Ya, hapus</button></div></div></div>';
+}
+function render(){
+$("app").innerHTML=S.page==="settings"?settings():home();
+drawer()}
+function setDrawer(on){document.body.classList.toggle("open",on);$("menu").setAttribute("aria-expanded",on);if(on){drawer();var x=document.querySelector(".x");if(x)x.focus()}}
+
+function photo(f){if(!f)return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){try{
+var c=document.createElement("canvas");c.width=c.height=96;var s=Math.min(im.width,im.height);
+c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);
+S.profile.photo=c.toDataURL("image/jpeg",.8);save();render()}catch(e){}};im.src=fr.result};fr.readAsDataURL(f)}
+
+document.addEventListener("click",function(e){
+var b=e.target.closest("#menu,[data-go],[data-tm],[data-act]");if(!b)return;
+if(b.id==="menu"){setDrawer(true);return}
+if(b.dataset.go){var nextPage=b.dataset.go;setDrawer(false);if(nextPage===S.page)return;
+$("app").classList.add("page-out");setTimeout(function(){S.page=nextPage;open=null;save();render();$("app").classList.remove("page-out");$("app").classList.add("page-in");setTimeout(function(){$("app").classList.remove("page-in")},380);window.scrollTo(0,0)},150);return}
+if(b.dataset.tm){S.theme=b.dataset.tm==="auto"?"":b.dataset.tm;applyTheme();save();drawer();return}
+var a=b.dataset.act,id=b.dataset.id;
+if(a==="close"){setDrawer(false);return}
+if(a==="pickphoto"){$("pfile").click();return}
+if(a==="post"){var tx=$("ptext").value.trim();if(!tx){$("ptext").focus();return}
+S.posts.unshift({id:uid(),uid:S.profile.id,kind:$("pkind").value,game:gval("pgs","pgo"),text:tx,ts:Date.now(),likes:0,replies:[]})}
+else if(a==="like"){S.posts.forEach(function(p){if(p.id===id)p.likes=(p.likes||0)+1})}
+else if(a==="reply"){open=open===id?null:id;render();var r=$("rt");if(r)r.focus();return}
+else if(a==="sendreply"){var rt=$("rt").value.trim();if(!rt){$("rt").focus();return}
+S.posts.forEach(function(p){if(p.id===id)(p.replies=p.replies||[]).push({id:uid(),uid:S.profile.id,text:rt,ts:Date.now()})})}
+else if(a==="delpost"){pendingDelete={type:"post",postId:id};showConfirm("Hapus postingan?","Postingan ini akan dihapus dari perangkat ini.");return}
+else if(a==="delreply"){pendingDelete={type:"reply",postId:id,replyId:b.dataset.rid};showConfirm("Hapus balasan?","Balasan ini akan dihapus dari postingan.");return}
+else if(a==="canceldelete"){pendingDelete=null;$("confirm-root").innerHTML="";return}
+else if(a==="confirmdelete"){
+if(pendingDelete&&pendingDelete.type==="post"){S.posts=S.posts.filter(function(p){return p.id!==pendingDelete.postId});if(open===pendingDelete.postId)open=null}
+else if(pendingDelete&&pendingDelete.type==="reply"){S.posts.forEach(function(p){if(p.id===pendingDelete.postId)p.replies=(p.replies||[]).filter(function(r){return r.id!==pendingDelete.replyId})})}
+pendingDelete=null;$("confirm-root").innerHTML="";
+}
+else if(a==="saveprofile"){S.profile.name=($("pname").value||"").trim()||"Pemain Baru";S.profile.gender=$("pgender").value;S.profile.bio=$("pbio").value.trim();S.page="home";save();render();window.scrollTo(0,0);return}
+else if(a==="addgame"){var n=$("go").value.trim();if(!n){$("go").focus();return}
+if(!gameList().some(function(g){return g.toLowerCase()===n.toLowerCase()}))S.games.push(n);
+else{var m=gameList().filter(function(g){return g.toLowerCase()===n.toLowerCase()})[0];if(S.games.indexOf(m)<0)S.games.push(m)}}
+else if(a==="tg"){var v=b.dataset.v,i=S.games.indexOf(v);if(i>-1)S.games.splice(i,1);else S.games.push(v)}
+else if(a==="av"){S.profile.avatar=b.dataset.v;S.profile.photo=""}
+else if(a==="delphoto"){S.profile.photo=""}
+save();render()});
+
+document.addEventListener("change",function(e){var t=e.target;
+if(t.id==="pfile"){photo(t.files&&t.files[0]);return}
+if(t.id==="pgender"){S.profile.gender=t.value;save();return}
+var o=t.dataset&&t.dataset.other;
+if(o){var el=$(o);if(t.value==="__o"){el.classList.remove("hide");el.focus()}else el.classList.add("hide")}});
+
+document.addEventListener("input",function(e){
+if(e.target.id==="pname"){S.profile.name=e.target.value;save()}
+if(e.target.id==="pbio"){S.profile.bio=e.target.value;save()}});
+
+document.addEventListener("keydown",function(e){
+if(e.key==="Escape")setDrawer(false);
+if(e.key==="Enter"&&e.target.id==="rt"){var s=document.querySelector('[data-act="sendreply"]');if(s)s.click()}});
+
+load();applyTheme();render();
+var intro=$("intro"),seen=false;
+try{seen=localStorage.getItem("spixel-id-intro-seen")==="1"}catch(e){}
+if(seen){
+intro.classList.add("logo-only");
+setTimeout(function(){intro.classList.add("done");setTimeout(function(){intro.remove()},600)},850);
+}else{
+$("start-web").addEventListener("click",function(){
+try{localStorage.setItem("spixel-id-intro-seen","1")}catch(e){}
+intro.classList.add("done");setTimeout(function(){intro.remove()},600);
+});
+}
+})();
+</script>
+</body>
+</html>
