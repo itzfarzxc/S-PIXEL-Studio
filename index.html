@@ -154,10 +154,9 @@ body.open .drawer{transform:none;visibility:visible;transition:transform .2s}
 <script>
 (function(){
 var KEY="spixel-id-v3",open=null,pendingDelete=null,viewedProfile=null;
-var AV=["🎮","👾","🕹️","🐉","🦊","🐱","🚀","⭐"];
 var GAMES=["Mobile Legends","Minecraft","Free Fire","PUBG Mobile","Honor of Kings","Roblox"];
-var IC={"mobile legends":"⚔️","minecraft":"⛏️","free fire":"🔥","pubg mobile":"🎯","honor of kings":"👑","roblox":"🧱"};
-var S={page:"home",theme:"",profile:{id:"",name:"Pemain Baru",bio:"",gender:"",avatar:"🎮",photo:""},games:[],posts:[],likedPosts:[]};
+var IC={"mobile legends":"","minecraft":"","free fire":"","pubg mobile":"","honor of kings":"","roblox":""};
+var S={page:"home",theme:"",profile:{id:"",name:"Pemain Baru",bio:"",gender:"",avatar:"",photo:""},games:[],posts:[],likedPosts:[]};
 function ic(n){return IC[String(n).toLowerCase()]||"🎮"}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -221,7 +220,7 @@ h+='<div class="card post"><div class="head"><button class="profile-trigger" dat
 if(rs.length)h+='<div class="replies">'+rs.map(function(r){var ra=profileFor(r.uid||p.uid,r);return'<div class="rep"><button class="rep-author" data-act="viewprofile" data-uid="'+esc(r.uid||p.uid)+'" data-id="'+p.id+'"><span class="av">'+avatarFor(ra)+'</span><b>'+esc(ra.name)+'</b></button><span class="rep-text">'+esc(r.text)+'</span><button class="btn ghost rep-del" data-act="delreply" data-id="'+p.id+'" data-rid="'+r.id+'">Hapus</button></div>'}).join("")+'</div>';
 var didLike=S.likedPosts.indexOf(p.id)>-1;
 h+='<div class="acts"><button class="btn ghost sm like-btn'+(didLike?' liked':'')+'" data-act="like" data-id="'+p.id+'" aria-pressed="'+didLike+'">'+(didLike?'❤️':'🤍')+' '+(p.likes||0)+'</button>'+
-'<button class="btn ghost sm" data-act="reply" data-id="'+p.id+'">💬 Balas'+(rs.length?' ('+rs.length+')':'')+'</button>'+
+'<button class="btn ghost sm" data-act="reply" data-id="'+p.id+'">Balas'+(rs.length?' ('+rs.length+')':'')+'</button>'+
 '<button class="btn ghost sm" data-act="delpost" data-id="'+p.id+'">Hapus</button></div>';
 if(open===p.id)h+='<div class="rbox"><input class="field" id="rt" maxlength="200" placeholder="Tulis balasan..."><button class="btn" data-act="sendreply" data-id="'+p.id+'">Kirim</button></div>';
 h+='</div>'});
@@ -245,9 +244,9 @@ function drawer(){
 var t=S.theme||"auto";
 function seg(v,l){return'<button data-tm="'+v+'" aria-pressed="'+(t===v)+'">'+l+'</button>'}
 $("drawer").innerHTML='<div class="dhead"><div class="av">'+avHtml()+'</div><div class="who"><b>'+esc(pname())+'</b><span class="muted">'+S.games.length+' game dimainkan</span></div><button class="x" data-act="close" aria-label="Tutup menu">✕</button></div>'+
-'<button class="mi" data-go="home"'+(S.page==="home"?' aria-current="page"':'')+'>🏠 Beranda</button>'+
-'<button class="mi" data-go="settings"'+(S.page==="settings"?' aria-current="page"':'')+'>⚙️ Pengaturan</button>'+
-'<a class="mi" href="https://whatsapp.com/channel/0029VbERZzAGzzKZwA5UjH3Y" target="_blank" rel="noopener noreferrer">🟢 WhatsApp Community ↗</a>'+
+'<button class="mi" data-go="home"'+(S.page==="home"?' aria-current="page"':'')+'>Beranda</button>'+
+'<button class="mi" data-go="settings"'+(S.page==="settings"?' aria-current="page"':'')+'>Pengaturan</button>'+
+'<a class="mi" href="https://whatsapp.com/channel/0029VbERZzAGzzKZwA5UjH3Y" target="_blank" rel="noopener noreferrer">WhatsApp Community ↗</a>'+
 '<h3 class="dh">Tema</h3><div class="seg">'+seg("auto","Otomatis")+seg("light","Terang")+seg("dark","Gelap")+'</div>'}
 
 function showConfirm(title,message){
