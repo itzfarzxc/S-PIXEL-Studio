@@ -123,6 +123,10 @@ body.open .drawer{transform:none;visibility:visible;transition:transform .2s}
 .profile-stats strong{display:block;color:var(--text);font-size:18px}
 .profile-games{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:12px}
 .profile-back{margin-bottom:12px}
+
+.like-btn.liked{color:#ff5b91;border-color:#ff5b91;background:rgba(255,91,145,.09)}
+.like-btn{transition:transform .15s ease,color .15s ease}
+.like-btn:active{transform:scale(.96)}
 </style>
 </head>
 <body>
@@ -153,7 +157,7 @@ var KEY="spixel-id-v3",open=null,pendingDelete=null,viewedProfile=null;
 var AV=["🎮","👾","🕹️","🐉","🦊","🐱","🚀","⭐"];
 var GAMES=["Mobile Legends","Minecraft","Free Fire","PUBG Mobile","Honor of Kings","Roblox"];
 var IC={"mobile legends":"⚔️","minecraft":"⛏️","free fire":"🔥","pubg mobile":"🎯","honor of kings":"👑","roblox":"🧱"};
-var S={page:"home",theme:"",profile:{id:"",name:"Pemain Baru",bio:"",gender:"",avatar:"🎮",photo:""},games:[],posts:[]};
+var S={page:"home",theme:"",profile:{id:"",name:"Pemain Baru",bio:"",gender:"",avatar:"🎮",photo:""},games:[],posts:[],likedPosts:[]};
 function ic(n){return IC[String(n).toLowerCase()]||"🎮"}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -162,7 +166,7 @@ function $(id){return document.getElementById(id)}
 function load(){var r=null,old=false;
 try{r=localStorage.getItem(KEY);if(!r){r=localStorage.getItem("spixel-id-v2");old=!!r}}catch(e){}
 if(r){try{var o=JSON.parse(r);S.theme=o.theme||"";Object.assign(S.profile,o.profile||{});
-S.games=(o.games||[]).map(function(g){return g.name||g});S.posts=o.posts||[];
+S.games=(o.games||[]).map(function(g){return g.name||g});S.posts=o.posts||[];S.likedPosts=o.likedPosts||[];
 S.posts.forEach(function(p){p.replies=p.replies||[];p.replies.forEach(function(r){if(!r.id)r.id=uid()})})}catch(e){}}
 if(!S.profile.id)S.profile.id=uid()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -215,7 +219,8 @@ h+='<div class="card post"><div class="head"><button class="profile-trigger" dat
 '<div class="chips"><span class="chip '+p.kind+'">'+(p.kind==="team"?"Cari tim":"Ngobrol")+'</span>'+(p.game?'<span class="chip">'+ic(p.game)+' '+esc(p.game)+'</span>':'')+'</div>'+
 '<p>'+esc(p.text)+'</p>';
 if(rs.length)h+='<div class="replies">'+rs.map(function(r){var ra=profileFor(r.uid||p.uid,r);return'<div class="rep"><button class="rep-author" data-act="viewprofile" data-uid="'+esc(r.uid||p.uid)+'" data-id="'+p.id+'"><span class="av">'+avatarFor(ra)+'</span><b>'+esc(ra.name)+'</b></button><span class="rep-text">'+esc(r.text)+'</span><button class="btn ghost rep-del" data-act="delreply" data-id="'+p.id+'" data-rid="'+r.id+'">Hapus</button></div>'}).join("")+'</div>';
-h+='<div class="acts"><button class="btn ghost sm" data-act="like" data-id="'+p.id+'">❤ '+(p.likes||0)+'</button>'+
+var didLike=S.likedPosts.indexOf(p.id)>-1;
+h+='<div class="acts"><button class="btn ghost sm like-btn'+(didLike?' liked':'')+'" data-act="like" data-id="'+p.id+'" aria-pressed="'+didLike+'">'+(didLike?'❤️':'🤍')+' '+(p.likes||0)+'</button>'+
 '<button class="btn ghost sm" data-act="reply" data-id="'+p.id+'">💬 Balas'+(rs.length?' ('+rs.length+')':'')+'</button>'+
 '<button class="btn ghost sm" data-act="delpost" data-id="'+p.id+'">Hapus</button></div>';
 if(open===p.id)h+='<div class="rbox"><input class="field" id="rt" maxlength="200" placeholder="Tulis balasan..."><button class="btn" data-act="sendreply" data-id="'+p.id+'">Kirim</button></div>';
@@ -242,6 +247,7 @@ function seg(v,l){return'<button data-tm="'+v+'" aria-pressed="'+(t===v)+'">'+l+
 $("drawer").innerHTML='<div class="dhead"><div class="av">'+avHtml()+'</div><div class="who"><b>'+esc(pname())+'</b><span class="muted">'+S.games.length+' game dimainkan</span></div><button class="x" data-act="close" aria-label="Tutup menu">✕</button></div>'+
 '<button class="mi" data-go="home"'+(S.page==="home"?' aria-current="page"':'')+'>🏠 Beranda</button>'+
 '<button class="mi" data-go="settings"'+(S.page==="settings"?' aria-current="page"':'')+'>⚙️ Pengaturan</button>'+
+'<a class="mi" href="https://whatsapp.com/channel/0029VbERZzAGzzKZwA5UjH3Y" target="_blank" rel="noopener noreferrer">🟢 WhatsApp Community ↗</a>'+
 '<h3 class="dh">Tema</h3><div class="seg">'+seg("auto","Otomatis")+seg("light","Terang")+seg("dark","Gelap")+'</div>'}
 
 function showConfirm(title,message){
@@ -270,7 +276,17 @@ if(a==="backprofile"){S.page="home";viewedProfile=null;render();window.scrollTo(
 if(a==="pickphoto"){$("pfile").click();return}
 if(a==="post"){var tx=$("ptext").value.trim();if(!tx){$("ptext").focus();return}
 S.posts.unshift({id:uid(),uid:S.profile.id,author:authorData(),kind:$("pkind").value,game:gval("pgs","pgo"),text:tx,ts:Date.now(),likes:0,replies:[]})}
-else if(a==="like"){S.posts.forEach(function(p){if(p.id===id)p.likes=(p.likes||0)+1})}
+else if(a==="like"){
+var likedAt=S.likedPosts.indexOf(id);
+S.posts.forEach(function(p){
+ if(p.id===id){
+  if(likedAt>-1)p.likes=Math.max(0,(p.likes||0)-1);
+  else p.likes=(p.likes||0)+1;
+ }
+});
+if(likedAt>-1)S.likedPosts.splice(likedAt,1);
+else S.likedPosts.push(id);
+}
 else if(a==="reply"){open=open===id?null:id;render();var r=$("rt");if(r)r.focus();return}
 else if(a==="sendreply"){var rt=$("rt").value.trim();if(!rt){$("rt").focus();return}
 S.posts.forEach(function(p){if(p.id===id)(p.replies=p.replies||[]).push({id:uid(),uid:S.profile.id,author:authorData(),text:rt,ts:Date.now()})})}
