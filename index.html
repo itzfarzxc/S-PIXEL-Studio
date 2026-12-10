@@ -126,6 +126,24 @@ body.open .drawer{transform:none;visibility:visible;transition:transform .2s}
 .like-btn:active{transform:scale(.96)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:var(--card);border:1.5px solid var(--c3);border-radius:999px;padding:8px 18px;font-weight:600;font-size:14px;text-align:center;max-width:90vw;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s;z-index:60}
 .toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .2s,transform .2s}
+.replies{border-left:0;padding-left:0;margin:0 0 4px}
+.cm{margin-top:14px}
+.cm-row{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:start}
+.cm .av{width:32px;height:32px;font-size:15px;flex:none}
+.cm.d2 .cm-row{grid-template-columns:26px 1fr auto}
+.cm.d2 .av{width:26px;height:26px;font-size:12px}
+.cb{min-width:0}
+.cn b{font-size:13px;color:var(--muted)}
+.ct{overflow-wrap:anywhere;white-space:pre-wrap;margin:1px 0 4px}
+.cmeta{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px}
+.lnk{background:none;border:0;padding:6px 0;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer}
+.lnk:hover{color:var(--c3)}
+.lnk.view{display:flex;align-items:center;gap:10px;margin-top:4px}
+.lnk.view::before{content:"";width:24px;height:1px;background:var(--line)}
+.clike{background:none;border:0;display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--muted);cursor:pointer;padding:2px 4px;line-height:1.3}
+.clike.liked{color:var(--c2)}
+.rbox{margin-top:8px}
+.profile-gender{color:var(--muted);font-size:14px;margin:-2px 0 6px}
 </style>
 </head>
 <body>
@@ -153,18 +171,18 @@ body.open .drawer{transform:none;visibility:visible;transition:transform .2s}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (function(){
-var KEY="spixel-id-v3",open=null,pendingDelete=null,viewedProfile=null,D=null,toastT=null;
+var KEY="spixel-id-v3",open=null,pendingDelete=null,viewedProfile=null,D=null,toastT=null,expanded={},rtText="";
 var GAMES=["Mobile Legends","Minecraft","Free Fire","PUBG Mobile","Honor of Kings","Roblox"];
 var S={page:"home",theme:"",profile:{id:"",name:"Pemain Baru",bio:"",gender:"",photo:""},games:[],posts:[],likedPosts:[]};
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function ago(ts){var m=Math.floor((Date.now()-ts)/60000);if(m<1)return"baru saja";if(m<60)return m+" mnt lalu";var h=Math.floor(m/60);if(h<24)return h+" jam lalu";return Math.floor(h/24)+" hari lalu"}
+function ago(ts){if(!ts)return"";var m=Math.floor((Date.now()-ts)/60000);if(m<1)return"baru saja";if(m<60)return m+" mnt lalu";var h=Math.floor(m/60);if(h<24)return h+" jam lalu";return Math.floor(h/24)+" hari lalu"}
 function $(id){return document.getElementById(id)}
 function load(){var r=null,old=false;
 try{r=localStorage.getItem(KEY);if(!r){r=localStorage.getItem("spixel-id-v2");old=!!r}}catch(e){}
 if(r){try{var o=JSON.parse(r);S.theme=o.theme||"";Object.assign(S.profile,o.profile||{});
 S.games=(o.games||[]).map(function(g){return g.name||g});S.posts=o.posts||[];S.likedPosts=o.likedPosts||[];
-S.posts.forEach(function(p){p.replies=p.replies||[];p.replies.forEach(function(r){if(!r.id)r.id=uid()})})}catch(e){}}
+S.posts.forEach(function(p){p.replies=p.replies||[];p.replies.forEach(function(r){if(!r.id)r.id=uid();r.replies=r.replies||[];r.replies.forEach(function(k){if(!k.id)k.id=uid()})})})}catch(e){}}
 if(!S.profile.id)S.profile.id=uid()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function isDark(){return S.theme?S.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
@@ -193,10 +211,10 @@ function publicProfile(){
  var found=findProfile(viewedProfile.uid);
  var p=viewedProfile.uid===S.profile.id?authorData():(found||{id:viewedProfile.uid,name:"Pemain",bio:"Profil ini belum memiliki informasi publik.",photo:"",games:[]});
  var posts=S.posts.filter(function(x){return x.uid===viewedProfile.uid;});
- var h='<div class="profile-page"><button class="btn ghost profile-back" data-act="backprofile">← Kembali</button><div class="card profile-hero"><div class="av big">'+avatarFor(p)+'</div><h2 class="profile-name">'+esc(p.name)+'</h2><div class="profile-bio">'+esc(p.bio||"Belum ada bio.")+'</div><div class="profile-stats"><div><strong>'+posts.length+'</strong>Postingan</div><div><strong>'+((p.games||[]).length)+'</strong>Game</div></div><div class="profile-games">'+(p.games||[]).map(function(g){return'<span class="chip">'+esc(g)+'</span>'}).join("")+'</div></div>';
+ var h='<div class="profile-page"><button class="btn ghost profile-back" data-act="backprofile">← Kembali</button><div class="card profile-hero"><div class="av big">'+avatarFor(p)+'</div><h2 class="profile-name">'+esc(p.name)+'</h2>'+(({L:"Laki-laki",P:"Perempuan"})[p.gender]?'<div class="profile-gender">'+({L:"Laki-laki",P:"Perempuan"})[p.gender]+'</div>':"")+'<div class="profile-bio">'+esc(p.bio||"Belum ada bio.")+'</div><div class="profile-stats"><div><strong>'+posts.length+'</strong>Postingan</div><div><strong>'+((p.games||[]).length)+'</strong>Game</div></div><div class="profile-games">'+(p.games||[]).map(function(g){return'<span class="chip">'+esc(g)+'</span>'}).join("")+'</div></div>';
  h+='<h2 style="margin:18px 4px 10px">Postingan '+esc(p.name)+'</h2>';
  if(!posts.length)h+='<div class="empty">Belum ada postingan.</div>';
- posts.forEach(function(x){h+='<div class="card post"><div class="chips"><span class="chip '+(x.kind==="team"?"team":"chat")+'">'+(x.kind==="team"?"Cari tim":"Ngobrol")+'</span>'+(x.game?'<span class="chip">'+esc(x.game)+'</span>':'')+'</div><p>'+esc(x.text)+'</p><span class="muted">'+ago(x.ts)+'</span></div>'});
+ posts.forEach(function(x){h+='<div class="card post"><div class="chips"><span class="chip '+(x.kind==="team"?"team":"chat")+'">'+(x.kind==="team"?"Cari tim":"Ngobrol")+'</span>'+(x.game?'<span class="chip">'+esc(x.game)+'</span>':'')+'</div><p>'+esc(x.text)+'</p><span class="muted time" data-ts="'+x.ts+'">'+ago(x.ts)+'</span></div>'});
  return h+'</div>';
 }
 
@@ -209,6 +227,19 @@ function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTi
 function gameSel(sid,oid){return'<select class="field" id="'+sid+'" data-other="'+oid+'"><option value="">Game (opsional)</option>'+gameList().map(function(g){return'<option>'+esc(g)+'</option>'}).join("")+'<option value="__o">Lainnya...</option></select>'}
 function gval(sid,oid){var s=$(sid).value;return s==="__o"?$(oid).value.trim():s}
 
+function findNode(id){for(var i=0;i<S.posts.length;i++){var p=S.posts[i];if(p.id===id)return{n:p,parent:null,depth:0};var rs=p.replies||[];for(var j=0;j<rs.length;j++){var r=rs[j];if(r.id===id)return{n:r,parent:p,depth:1};var ks=r.replies||[];for(var k=0;k<ks.length;k++)if(ks[k].id===id)return{n:ks[k],parent:r,depth:2}}}return null}
+function removeReply(list,id){for(var i=0;i<list.length;i++){if(list[i].id===id){list.splice(i,1);return true}if(removeReply(list[i].replies||[],id))return true}return false}
+function rboxHtml(id,ph){return'<div class="rbox"><input class="field" id="rt" maxlength="200" placeholder="'+esc(ph)+'" value="'+esc(rtText)+'"><button class="btn" data-act="sendreply" data-id="'+id+'">Kirim</button></div>'}
+function cmHtml(r,depth,postId){
+var ra=profileFor(r.uid||"",r),kids=r.replies||[],liked=S.likedPosts.indexOf(r.id)>-1,uidA=esc(r.uid||"");
+var h='<div class="cm d'+depth+'"><div class="cm-row"><button class="rep-author" data-act="viewprofile" data-uid="'+uidA+'" data-id="'+postId+'" aria-label="Lihat profil '+esc(ra.name)+'"><span class="av">'+avatarFor(ra)+'</span></button>'+
+'<div class="cb"><button class="rep-author cn" data-act="viewprofile" data-uid="'+uidA+'" data-id="'+postId+'"><b>'+esc(ra.name)+'</b></button><div class="ct">'+esc(r.text)+'</div>'+
+'<div class="cmeta"><span class="muted time" data-ts="'+(r.ts||"")+'">'+ago(r.ts)+'</span><button class="lnk" data-act="reply" data-id="'+r.id+'">Balas</button><button class="lnk" data-act="delreply" data-id="'+postId+'" data-rid="'+r.id+'">Hapus</button></div>';
+if(open===r.id)h+=rboxHtml(r.id,depth===2?"Balas @"+ra.name+"...":"Tulis balasan...");
+if(kids.length){h+='<button class="lnk view" data-act="toggle" data-id="'+r.id+'" aria-expanded="'+(!!expanded[r.id])+'">'+(expanded[r.id]?'Sembunyikan balasan':'Lihat '+kids.length+' balasan')+'</button>';
+if(expanded[r.id])h+='<div class="kids">'+kids.map(function(k){return cmHtml(k,2,postId)}).join("")+'</div>'}
+h+='</div><button class="clike'+(liked?' liked':'')+'" data-act="like" data-id="'+r.id+'" aria-pressed="'+liked+'" aria-label="Suka">'+(liked?'❤️':'🤍')+'<span>'+(r.likes||0)+'</span></button></div></div>';
+return h}
 function home(){
 var h='<div class="card"><h2>Tulis sesuatu</h2><textarea class="field" id="ptext" maxlength="300" placeholder="Lagi main apa hari ini?"></textarea>'+
 '<div class="two"><select class="field" id="pkind"><option value="chat">Ngobrol</option><option value="team">Cari tim</option></select>'+gameSel("pgs","pgo")+'</div>'+
@@ -218,15 +249,16 @@ if(!S.posts.length)h+='<div class="empty">Belum ada postingan. Tulis yang pertam
 S.posts.forEach(function(p){
 var rs=p.replies||[];
 var author=profileFor(p.uid,p);
-h+='<div class="card post"><div class="head"><button class="profile-trigger" data-act="viewprofile" data-uid="'+esc(p.uid)+'" data-id="'+p.id+'"><span class="av">'+avatarFor(author)+'</span><span class="who"><b>'+esc(author.name)+'</b><span class="muted">'+ago(p.ts)+'</span></span></button></div>'+
+h+='<div class="card post"><div class="head"><button class="profile-trigger" data-act="viewprofile" data-uid="'+esc(p.uid)+'" data-id="'+p.id+'"><span class="av">'+avatarFor(author)+'</span><span class="who"><b>'+esc(author.name)+'</b><span class="muted time" data-ts="'+p.ts+'">'+ago(p.ts)+'</span></span></button></div>'+
 '<div class="chips"><span class="chip '+p.kind+'">'+(p.kind==="team"?"Cari tim":"Ngobrol")+'</span>'+(p.game?'<span class="chip">'+esc(p.game)+'</span>':'')+'</div>'+
 '<p>'+esc(p.text)+'</p>';
-if(rs.length)h+='<div class="replies">'+rs.map(function(r){var ra=profileFor(r.uid||p.uid,r);return'<div class="rep"><button class="rep-author" data-act="viewprofile" data-uid="'+esc(r.uid||p.uid)+'" data-id="'+p.id+'"><span class="av">'+avatarFor(ra)+'</span><b>'+esc(ra.name)+'</b></button><span class="rep-text">'+esc(r.text)+'</span><button class="btn ghost rep-del" data-act="delreply" data-id="'+p.id+'" data-rid="'+r.id+'">Hapus</button></div>'}).join("")+'</div>';
 var didLike=S.likedPosts.indexOf(p.id)>-1;
 h+='<div class="acts"><button class="btn ghost sm like-btn'+(didLike?' liked':'')+'" data-act="like" data-id="'+p.id+'" aria-pressed="'+didLike+'">'+(didLike?'❤️':'🤍')+' '+(p.likes||0)+'</button>'+
-'<button class="btn ghost sm" data-act="reply" data-id="'+p.id+'">💬 Balas'+(rs.length?' ('+rs.length+')':'')+'</button>'+
+'<button class="btn ghost sm" data-act="reply" data-id="'+p.id+'">💬 Balas</button>'+
 '<button class="btn ghost sm" data-act="delpost" data-id="'+p.id+'">Hapus</button></div>';
-if(open===p.id)h+='<div class="rbox"><input class="field" id="rt" maxlength="200" placeholder="Tulis balasan..."><button class="btn" data-act="sendreply" data-id="'+p.id+'">Kirim</button></div>';
+if(open===p.id)h+=rboxHtml(p.id,"Tulis balasan...");
+if(rs.length){h+='<button class="lnk view" data-act="toggle" data-id="'+p.id+'" aria-expanded="'+(!!expanded[p.id])+'">'+(expanded[p.id]?'Sembunyikan balasan':'Lihat '+rs.length+' balasan')+'</button>';
+if(expanded[p.id])h+='<div class="replies">'+rs.map(function(r){return cmHtml(r,1,p.id)}).join("")+'</div>'}
 h+='</div>'});
 return h}
 
@@ -281,26 +313,21 @@ if(a==="backprofile"){S.page="home";viewedProfile=null;render();window.scrollTo(
 if(a==="pickphoto"){$("pfile").click();return}
 if(a==="post"){var tx=$("ptext").value.trim();if(!tx){$("ptext").focus();return}
 S.posts.unshift({id:uid(),uid:S.profile.id,author:authorData(),kind:$("pkind").value,game:gval("pgs","pgo"),text:tx,ts:Date.now(),likes:0,replies:[]})}
-else if(a==="like"){
-var likedAt=S.likedPosts.indexOf(id);
-S.posts.forEach(function(p){
- if(p.id===id){
-  if(likedAt>-1)p.likes=Math.max(0,(p.likes||0)-1);
-  else p.likes=(p.likes||0)+1;
- }
-});
-if(likedAt>-1)S.likedPosts.splice(likedAt,1);
-else S.likedPosts.push(id);
-}
-else if(a==="reply"){open=open===id?null:id;render();var r=$("rt");if(r)r.focus();return}
+else if(a==="like"){var fl=findNode(id);if(fl){var likedAt=S.likedPosts.indexOf(id);
+if(likedAt>-1){fl.n.likes=Math.max(0,(fl.n.likes||0)-1);S.likedPosts.splice(likedAt,1)}else{fl.n.likes=(fl.n.likes||0)+1;S.likedPosts.push(id)}}}
+else if(a==="toggle"){expanded[id]=!expanded[id];render();return}
+else if(a==="reply"){rtText="";open=open===id?null:id;render();var r=$("rt");if(r)r.focus();return}
 else if(a==="sendreply"){var rt=$("rt").value.trim();if(!rt){$("rt").focus();return}
-S.posts.forEach(function(p){if(p.id===id)(p.replies=p.replies||[]).push({id:uid(),uid:S.profile.id,author:authorData(),text:rt,ts:Date.now()})})}
+var fn=findNode(id);if(!fn)return;var tgt=fn.depth===2?fn.parent:fn.n;
+var txt=fn.depth===2?"@"+profileFor(fn.n.uid||"",fn.n).name+" "+rt:rt;
+(tgt.replies=tgt.replies||[]).push({id:uid(),uid:S.profile.id,author:authorData(),text:txt,ts:Date.now(),likes:0,replies:[]});
+expanded[tgt.id]=true;open=null;rtText=""}
 else if(a==="delpost"){pendingDelete={type:"post",postId:id};showConfirm("Hapus postingan?","Postingan ini akan dihapus dari perangkat ini.");return}
-else if(a==="delreply"){pendingDelete={type:"reply",postId:id,replyId:b.dataset.rid};showConfirm("Hapus balasan?","Balasan ini akan dihapus dari postingan.");return}
+else if(a==="delreply"){pendingDelete={type:"reply",postId:id,replyId:b.dataset.rid};var fd=findNode(b.dataset.rid),nk=fd?(fd.n.replies||[]).length:0;showConfirm("Hapus balasan?",nk?"Balasan ini dan "+nk+" balasan di bawahnya akan dihapus.":"Balasan ini akan dihapus dari postingan.");return}
 else if(a==="canceldelete"){pendingDelete=null;$("confirm-root").innerHTML="";return}
 else if(a==="confirmdelete"){
 if(pendingDelete&&pendingDelete.type==="post"){S.posts=S.posts.filter(function(p){return p.id!==pendingDelete.postId});if(open===pendingDelete.postId)open=null}
-else if(pendingDelete&&pendingDelete.type==="reply"){S.posts.forEach(function(p){if(p.id===pendingDelete.postId)p.replies=(p.replies||[]).filter(function(r){return r.id!==pendingDelete.replyId})})}
+else if(pendingDelete&&pendingDelete.type==="reply"){S.posts.forEach(function(p){removeReply(p.replies||[],pendingDelete.replyId)})}
 pendingDelete=null;$("confirm-root").innerHTML="";
 }
 else if(a==="saveprofile"){if(!D)return;S.profile.name=(D.name||"").trim()||"Pemain Baru";S.profile.gender=D.gender;S.profile.bio=(D.bio||"").trim();S.profile.photo=D.photo;S.games=D.games.slice();save();D=newDraft();render();toast("Profil tersimpan");return}
@@ -318,6 +345,7 @@ if(o){var el=$(o);if(t.value==="__o"){el.classList.remove("hide");el.focus()}els
 
 document.addEventListener("input",function(e){
 if(e.target.id==="pname"&&D){D.name=e.target.value;markDirty()}
+if(e.target.id==="rt")rtText=e.target.value;
 if(e.target.id==="pbio"&&D){D.bio=e.target.value;markDirty()}});
 
 document.addEventListener("keydown",function(e){
@@ -336,6 +364,7 @@ try{localStorage.setItem("spixel-id-intro-seen","1")}catch(e){}
 intro.classList.add("done");setTimeout(function(){intro.remove()},600);
 });
 }
+setInterval(function(){document.querySelectorAll(".time[data-ts]").forEach(function(el){var t=+el.dataset.ts;if(t)el.textContent=ago(t)})},15000);
 })();
 </script>
 </body>
